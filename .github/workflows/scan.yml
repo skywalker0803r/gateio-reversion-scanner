@@ -1,0 +1,36 @@
+name: Gate.io Mean Reversion Scanner
+
+on:
+  schedule:
+    - cron: '5 */4 * * *'
+  workflow_dispatch:
+
+jobs:
+  scan-and-notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Mean Reversion Scanner
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          INTERVAL: "1h"
+          MIN_QUOTE_VOLUME_USDT: "1000000"
+          BB_LEN: "20"
+          BB_STD: "2.5"
+          RSI_LEN: "14"
+          TOP_N: "10"
+        run: python -m src.main
